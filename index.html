@@ -474,7 +474,7 @@ function dikteBaslat(btn){
     if (yeniKesin) { hedef.value = dikteEkle(bas, kesin, cok); bildir(); }
   };
   tan.onerror = ev => {
-    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') alert('Mikrofon izni verilmedi. Telefonun ayarlarından bu siteye mikrofon izni ver.');
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') alert('Mikrofon izni verilmedi.\n\nTelefonun Ayarlar › Uygulamalar › Chrome › İzinler › Mikrofon bölümünden "Uygulama kullanılırken izin ver" seç, sonra yeniden dene.\n\nOlmazsa klavyedeki mikrofon tuşuyla da konuşarak yazabilirsin.');
     else if (ev.error === 'network') ipucu('Sesle yazmak için internet bağlantısı gerekiyor.');
   };
   tan.onend = () => {
@@ -545,8 +545,6 @@ function anaSayfa(){
     }
     h += '</div>';
   }
-  h += `<div class="card"><div class="ch"><span class="ib t-amber">${ic('i-note')}</span><h2>Notlar</h2>${mik('genelNot', true)}</div>
-    <textarea class="note" id="genelNot" data-alan="genelNot" rows="6" placeholder="Genel notlar: firmaya sorulacaklar, alınacaklar…">${e(db.not)}</textarea></div>`;
   sayfa(h + '</main>');
 }
 
