@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma: önce internetten dene, olmazsa kayıtlı kopyayı ver.
-const ONBELLEK = 'atolye-v2';
+const ONBELLEK = 'atolye-v3';
 const DOSYALAR = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(ONBELLEK).then(c => c.addAll(DOSYALAR)));
