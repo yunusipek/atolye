@@ -527,7 +527,7 @@ const durumHapi = (tam, basladi, bas = 'Başlamadı') => tam ? `<span class="pil
 function anaSayfa(){
   const ms = [...db.modeller].sort((a, b) => b.olusturma - a.olusturma);
   const g = ms.reduce((a, m) => { const o = ozet(m); a.t += o.toplam; a.v += o.verilen; a.y += o.yapilan; return a; }, {t: 0, v: 0, y: 0});
-  let h = `<div class="hd${ms.length ? '' : ' kisa'}">${SEAM}<div class="nav"><div><div class="baslik">Atölye</div><div class="alt">${ms.length ? `${ms.length} model · ${g.t} elbise` : 'Fason iş takibi'}</div></div>
+  let h = `<div class="hd${ms.length ? '' : ' kisa'}">${SEAM}<div class="nav"><div><div class="baslik">Atölye</div>${ms.length ? `<div class="alt">${ms.length} model · ${g.t} elbise</div>` : ''}</div>
     <a class="gb" href="#ayarlar" aria-label="Ayarlar">${ic('i-ayar')}</a></div></div>`;
   if (ms.length) h += `<div class="ozk"><div class="tiles num"><div class="tile t-sky"><b>${g.t}</b><span>Toplam</span></div><div class="tile t-peach"><b>${Math.max(0, g.v - g.y)}</b><span>Kadınlarda</span></div><div class="tile t-mint"><b>${g.y}</b><span>Yapıldı</span></div></div></div>`;
   h += '<main>' + yedekUyarisi();
@@ -699,7 +699,7 @@ function odemeSheet(){
 function ayarlar(){
   const tarih = db.sonYedek ? new Date(db.sonYedek).toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', year: 'numeric'}) : 'hiç alınmadı';
   let h = `<div class="hd kisa">${SEAM}<div class="nav"><a class="gb" href="#" aria-label="Geri">${ic('i-back')}</a><span class="lbl">Atölye</span><span class="gb bosluk"></span></div>
-    <div class="kod" style="font-size:40px">Ayarlar</div><div class="alt">Yedek, kadınlar ve renkler</div></div>`;
+    <div class="kod" style="font-size:40px">Ayarlar</div></div>`;
   h += `<main><div class="card"><div class="ch"><span class="ib t-mint">${ic('i-shield')}</span><h2>Yedek</h2></div>
     <p class="kucuk" style="margin:0">Bilgiler yalnızca bu telefonda saklanır. Telefon değişirse ya da bozulursa kaybolmasın diye arada bir yedek al; WhatsApp ile kendine gönder ya da Dosyalar'a kaydet.</p>
     <div class="son"><span class="ri">${ic('i-cal')}</span><span>Son yedek<b>${tarih}</b></span></div>
