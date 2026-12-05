@@ -76,6 +76,16 @@ tr.top td{border-top:2px solid var(--cizgi);font-weight:800;padding-top:8px}
 .orta{display:flex;justify-content:center}
 .rozet{font-size:14px;font-weight:700;padding:4px 10px;border-radius:20px;background:var(--ton);color:#6b5a4c;white-space:nowrap}
 .rozet.ok{background:var(--yesil);color:#fff}
+.ozet{display:flex;gap:6px;margin-bottom:12px}.ozet div{flex:1;background:#fff;border:1px solid var(--cizgi);border-radius:14px;padding:8px 2px;text-align:center;font-size:12px;color:var(--soluk)}.ozet b{display:block;font-size:22px;color:var(--koyu)}
+.uc{display:flex;gap:6px;margin:10px 0 2px}.uc div{flex:1;background:var(--acik);border-radius:12px;padding:6px 2px;text-align:center;font-size:12px;color:var(--soluk)}.uc b{display:block;font-size:24px;color:var(--koyu)}
+.ozet .y b,.uc .y b{color:var(--yesil-y)}.ozet .k b,.uc .k b{color:var(--kahve)}
+.bolum.bitti{border-color:#9fd8b0}.bolum.bitti .uc div{background:var(--yesil-a)}
+.satir .sag{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.bolum h2 .sag{display:flex;align-items:center;gap:8px}
+.arti{border:0;background:var(--kahve);color:#fff;width:38px;height:38px;border-radius:10px;font-size:24px;font-weight:700;line-height:1}
+.kutucuk{width:32px;height:32px;border:2px solid var(--kahve);border-radius:8px;background:#fff;color:#fff;font-size:20px;font-weight:800;line-height:1;padding:0}
+.kutucuk.s{background:var(--yesil);border-color:var(--yesil)}
+.odeme.odendi>span:first-child,.odeme.odendi b{text-decoration:line-through;color:var(--soluk)}
 .ust-satir{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .kisi-ad{font-size:21px;font-weight:800}
 .satir{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f3ece1}
@@ -147,7 +157,7 @@ function bosDb(){
   return {surum: 1, modeller: [], kisiler: [], renkler: ['Siyah','Gold','Vizon','Pudra','Mint','Mavi','Somon','Haki','Mürdüm','Bordo','Lacivert','Beyaz','Ekru','Krem'], sonYedek: null};
 }
 function duzeltModel(m){
-  return Object.assign({id: yeniId(), kod: '', ad: '', olusturma: Date.now(), fiyat: 0, ucret: 0, renkler: [], dagitim: [], malzemeler: [], not: ''}, m);
+  return Object.assign({id: yeniId(), kod: '', ad: '', atolye: '', olusturma: Date.now(), fiyat: 0, ucret: 0, renkler: [], dagitim: [], malzemeler: [], not: '', odemeler: [], odendi: {}}, m);
 }
 function duzelt(x){
   const d = Object.assign(bosDb(), x || {});
@@ -213,21 +223,21 @@ function anaSayfa(){
       : !o.verilen ? 'Henüz dağıtılmadı'
       : o.yapilan >= o.toplam ? '✓ Hepsi yapıldı'
       : `${o.yapilan} yapıldı · ${o.verilen} dağıtıldı · ${o.kalan} dağıtılmadı`;
-    h += `<a class="kart" href="#m/${m.id}/tablo"><div class="s"><span class="kod">${e(m.kod)}</span><span class="soluk">${e(m.ad)}${m.ad ? ' · ' : ''}${o.toplam} adet</span></div>
+    h += `<a class="kart" href="#m/${m.id}/tablo"><div class="s"><span class="kod">${e(m.kod)}</span><span class="soluk">${altYazi(m, o)}</span></div>
       <div class="noktalar">${m.renkler.map(r => nokta(r.ad)).join('')}</div>
       <div class="mini"><i style="width:${yuzde}%"></i></div><div class="kucuk" style="margin-top:6px">${bilgi}</div></a>`;
   }
   sayfa(h + '</main>');
 }
 
-const SEKMELER = [['tablo','Tablo'],['kadinlar','Kadınlar'],['malzeme','Malzeme'],['para','Para']];
+const SEKMELER = [['tablo','Tablo'],['takip','Takip'],['malzeme','Malzeme'],['finans','Finans']];
 function modelSayfa(m, s){
   const o = ozet(m);
   const sek = `<nav class="sek">${SEKMELER.map(([k, a]) => `<a href="#m/${m.id}/${k}" class="${k === s ? 's' : ''}">${a}</a>`).join('')}</nav>`;
-  const h = tepe(e(m.kod), `${e(m.ad)}${m.ad ? ' · ' : ''}${o.toplam} adet`,
+  const h = tepe(e(m.kod), altYazi(m, o),
     `<a class="ikon" href="#" aria-label="Geri">‹</a>`,
     `<button class="ikon" data-act="modelDuzenle" aria-label="Modeli düzenle">✎</button>`, sek);
-  const f = {tablo: tabloSek, kadinlar: kadinSek, malzeme: malzemeSek, para: paraSek}[s] || tabloSek;
+  const f = {tablo: tabloSek, takip: kadinSek, kadinlar: kadinSek, malzeme: malzemeSek, finans: paraSek, para: paraSek}[s] || tabloSek;
   sayfa(h + '<main>' + f(m) + '</main>');
 }
 
@@ -255,14 +265,20 @@ function tabloSek(m){
   return h;
 }
 
+function ucKutu(sinif, v, y, kalanAd){
+  return `<div class="${sinif}"><div><b>${v}</b>Verildi</div><div class="y"><b>${y}</b>Yapıldı</div><div class="k"><b>${Math.max(0, v - y)}</b>${kalanAd}</div></div>`;
+}
 function kadinSek(m){
   const ks = kisilerOf(m);
-  let h = `<button class="btn" data-act="isYeni">+ İş ver</button>`;
+  const tv = topla(m.dagitim, 'verilen'), ty = topla(m.dagitim, 'yapilan');
+  let h = ks.length ? ucKutu('ozet', tv, ty, 'Kadınlarda') : '';
+  h += `<button class="btn" data-act="isYeni">+ İş ver</button>`;
   if (!ks.length) return h + `<p class="bos">Henüz kimseye iş verilmedi.</p>`;
   for (const k of ks) {
     const ds = m.dagitim.filter(d => d.kisi === k);
     const v = topla(ds, 'verilen'), y = topla(ds, 'yapilan'), tam = v > 0 && y >= v;
-    h += `<div class="bolum"><div class="ust-satir"><span class="kisi-ad">${e(k)}</span><span class="rozet${tam ? ' ok' : ''}">${tam ? '✓ ' : ''}${y} / ${v}</span></div>`;
+    const durum = tam ? '✓ Bitti' : y > 0 ? 'Devam ediyor' : 'Başlamadı';
+    h += `<div class="bolum${tam ? ' bitti' : ''}"><div class="ust-satir"><span class="kisi-ad">${e(k)}</span><span class="rozet${tam ? ' ok' : ''}">${durum}</span></div>${ucKutu('uc', v, y, 'Kaldı')}`;
     for (const d of ds) {
       const t = d.verilen > 0 && d.yapilan >= d.verilen;
       h += `<div class="is${t ? ' tam' : ''}"><div class="ad" data-act="isAc" data-id="${d.id}"><b>${nokta(d.renk)}${e(d.renk)}</b><small>${d.verilen} verildi ›</small></div>
@@ -293,8 +309,8 @@ function paraSek(m){
   const o = ozet(m), malz = topla(m.malzemeler, 'tutar');
   const gelir = o.toplam * m.fiyat, isc = o.toplam * m.ucret, kar = gelir - malz - isc;
   return `<div class="bolum"><h2>1 elbise için</h2>
-    <div class="satir"><span>Firmanın fiyatı</span><input class="para-gir" data-alan="fiyat" inputmode="decimal" value="${m.fiyat ? sayiYaz(m.fiyat) : ''}" placeholder="₺"></div>
-    <div class="satir"><span>Kadınlara ücret</span><input class="para-gir" data-alan="ucret" inputmode="decimal" value="${m.ucret ? sayiYaz(m.ucret) : ''}" placeholder="₺"></div></div>
+    <div class="satir"><span>Fiyat</span><input class="para-gir" data-alan="fiyat" inputmode="decimal" value="${m.fiyat ? sayiYaz(m.fiyat) : ''}" placeholder="₺"></div>
+    <div class="satir"><span>İşçilik</span><input class="para-gir" data-alan="ucret" inputmode="decimal" value="${m.ucret ? sayiYaz(m.ucret) : ''}" placeholder="₺"></div></div>
     <div class="bolum"><h2>Bu model <em>${o.toplam} adet</em></h2>
     <div class="satir"><span>Firmadan gelecek<small>${o.toplam} × ${tl(m.fiyat)}</small></span><b>${tl(gelir)}</b></div>
     <div class="satir"><span>Malzeme<small>Malzeme sekmesinden</small></span><b>− ${tl(malz)}</b></div>
@@ -303,7 +319,35 @@ function paraSek(m){
     ${o.toplam ? `<div class="kucuk" style="margin-top:8px">1 elbise başına ${kar < 0 ? 'zarar' : 'kâr'}: ${tl(Math.abs(kar / o.toplam))}</div>` : ''}</div>
     <div class="bolum"><h2>Şu ana kadar</h2>
     <div class="satir"><span>Yapılan</span><b>${o.yapilan}</b></div>
-    <div class="satir"><span>Kadınlara ödenecek<small>${o.yapilan} × ${tl(m.ucret)}</small></span><b>${tl(o.yapilan * m.ucret)}</b></div></div>`;
+    <div class="satir"><span>Kadınlara ödenecek<small>${o.yapilan} × ${tl(m.ucret)}</small></span><b>${tl(o.yapilan * m.ucret)}</b></div></div>
+    ${odemeHtml(m)}`;
+}
+function odemeHtml(m){
+  const ks = kisilerOf(m).map(k => {
+    const y = topla(m.dagitim.filter(d => d.kisi === k), 'yapilan'), t = y * m.ucret;
+    return {k, y, t, odendi: t > 0 && (m.odendi[k] || 0) >= t, verilen: topla(m.odemeler.filter(x => x.kisi === k), 'tutar')};
+  }).filter(x => x.y > 0);
+  const kalan = ks.filter(x => !x.odendi).reduce((a, x) => a + x.t, 0);
+  let h = `<div class="bolum"><h2>Yapılacak ödemeler${ks.length && m.ucret ? ` <em>${tl(kalan)} kaldı</em>` : ''}</h2>`;
+  if (!m.ucret) h += `<div class="kucuk" style="padding:6px 0">Önce yukarıya işçiliği yaz.</div>`;
+  else if (!ks.length) h += `<div class="kucuk" style="padding:6px 0">Henüz kimse iş getirmedi.</div>`;
+  else for (const x of ks) h += `<div class="satir odeme${x.odendi ? ' odendi' : ''}"><span>${e(x.k)}<small>${x.y} iş × ${tl(m.ucret)}${x.verilen ? ` · ${tl(x.verilen)} ödeme yapıldı` : ''}</small></span>
+      <span class="sag"><b>${tl(x.t)}</b><button class="kutucuk${x.odendi ? ' s' : ''}" data-act="odendi" data-k="${e(x.k)}" aria-pressed="${x.odendi}">${x.odendi ? '✓' : ''}</button><span class="kucuk">Ödendi</span></span></div>`;
+  h += `</div><div class="bolum"><h2>Yapılan ödemeler <span class="sag">${m.odemeler.length ? `<em>${tl(topla(m.odemeler, 'tutar'))}</em>` : ''}<button class="arti" data-act="odemeYeni" aria-label="Ödeme ekle">+</button></span></h2>`;
+  if (!m.odemeler.length) h += `<div class="kucuk" style="padding:6px 0">Henüz ödeme yazılmadı. Eklemek için + bas.</div>`;
+  m.odemeler.forEach((x, i) => {
+    const tarih = new Date(x.tarih).toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'});
+    h += `<div class="satir"><span>${e(x.kisi)}<small>${tarih}</small></span><span class="sag"><b>${tl(x.tutar)}</b><button class="sil" data-act="odemeSil" data-i="${i}">Sil</button></span></div>`;
+  });
+  return h + '</div>';
+}
+function odemeSheet(){
+  const s = sheet, ks = [...new Set([...kisilerOf(cur), ...db.kisiler])];
+  return `<h2>Ödeme yaz</h2><label class="e">Kime?</label>
+    <div class="cipler">${ks.map(k => `<button class="cip${k === s.kisi ? ' s' : ''}" data-act="oKisi" data-ad="${e(k)}">${e(k)}</button>`).join('')}</div>
+    <input class="alan" id="oKisiYazi" placeholder="Listede yoksa adını yaz" value="${ks.includes(s.kisi) ? '' : e(s.kisi)}" autocomplete="off">
+    <label class="e" for="oTutar">Ne kadar verdin? (₺)</label><input class="alan" id="oTutar" inputmode="decimal" value="${s.tutar ? sayiYaz(s.tutar) : ''}" placeholder="ör. 1000" autocomplete="off">
+    <button class="btn" data-act="oKaydet" style="margin-top:8px">Kaydet</button><button class="btn ikincil" data-act="kapat">Vazgeç</button>`;
 }
 
 function ayarlar(){
@@ -330,7 +374,7 @@ function adimHtml(alan, deger){
 function altCiz(){
   const a = document.getElementById('alt');
   if (!sheet) { a.hidden = true; a.innerHTML = ''; document.body.style.overflow = ''; return; }
-  const f = {model: modelSheet, renk: renkSheet, is: isSheet}[sheet.tip];
+  const f = {model: modelSheet, renk: renkSheet, is: isSheet, odeme: odemeSheet}[sheet.tip];
   a.hidden = false; document.body.style.overflow = 'hidden';
   a.innerHTML = `<div class="perde" data-act="kapat"></div><div class="sheet" role="dialog"><div class="tutac"></div>${f()}</div>`;
 }
@@ -340,11 +384,13 @@ function sheetOku(){
   const ky = document.getElementById('sKisiYazi'); if (ky && ky.value.trim()) sheet.kisi = ky.value.trim();
   const ry = document.getElementById('sRenkYazi'); if (ry && ry.value.trim()) sheet.ad = ry.value.trim();
 }
+function altYazi(m, o){ return [m.ad, m.atolye].filter(Boolean).map(e).concat(o.toplam + ' adet').join(' · '); }
 function modelSheet(){
   const s = sheet;
   return `<h2>${s.id ? 'Modeli düzenle' : 'Yeni model'}</h2>
-    <label class="e" for="mKod">Model kodu</label><input class="alan" id="mKod" value="${e(s.kod)}" placeholder="ör. 6523" autocomplete="off">
-    <label class="e" for="mAd">Model adı / not (isteğe bağlı)</label><input class="alan" id="mAd" value="${e(s.ad)}" placeholder="ör. İrem" autocomplete="off">
+    <label class="e" for="mKod">Model no / adı</label><input class="alan" id="mKod" value="${e(s.kod)}" placeholder="ör. 6523" autocomplete="off">
+    ${s.ad ? `<label class="e" for="mAd">Model adı / not</label><input class="alan" id="mAd" value="${e(s.ad)}" autocomplete="off">` : ''}
+    <label class="e" for="mAtolye">Atölye</label><input class="alan" id="mAtolye" value="${e(s.atolye)}" placeholder="Hangi atölyeden geldi" autocomplete="off">
     <button class="btn" data-act="mKaydet" style="margin-top:8px">Kaydet</button>
     ${s.id ? '<button class="btn tehlike" data-act="mSil">Modeli sil</button>' : ''}<button class="btn ikincil" data-act="kapat">Vazgeç</button>`;
 }
@@ -388,13 +434,13 @@ function isSheet(){
 // ---------- düğmeler ----------
 const A = {
   kapat(){ sheet = null; altCiz(); },
-  yeniModel(){ sheet = {tip: 'model', id: null, kod: '', ad: ''}; altCiz(); },
-  modelDuzenle(){ sheet = {tip: 'model', id: cur.id, kod: cur.kod, ad: cur.ad}; altCiz(); },
+  yeniModel(){ sheet = {tip: 'model', id: null, kod: '', ad: '', atolye: ''}; altCiz(); },
+  modelDuzenle(){ sheet = {tip: 'model', id: cur.id, kod: cur.kod, ad: cur.ad, atolye: cur.atolye}; altCiz(); },
   mKaydet(){
-    const kod = val('mKod'), ad = val('mAd');
-    if (!kod) { alert('Model kodunu yaz.'); return; }
-    if (sheet.id) { cur.kod = kod; cur.ad = ad; kaydet(); sheet = null; ciz(); return; }
-    const m = duzeltModel({id: yeniId(), kod, ad, olusturma: Date.now()});
+    const kod = val('mKod'), ad = document.getElementById('mAd') ? val('mAd') : '', atolye = val('mAtolye');
+    if (!kod) { alert('Model no ya da adını yaz.'); return; }
+    if (sheet.id) { cur.kod = kod; cur.ad = ad; cur.atolye = atolye; kaydet(); sheet = null; ciz(); return; }
+    const m = duzeltModel({id: yeniId(), kod, ad, atolye, olusturma: Date.now()});
     db.modeller.push(m); kaydet(); sheet = null; git(`#m/${m.id}/tablo`);
   },
   mSil(){
@@ -477,6 +523,24 @@ const A = {
     if (!confirm(`"${x.ad || tl(x.tutar)}" silinsin mi?`)) return;
     cur.malzemeler.splice(+b.dataset.i, 1); kaydet(); ciz();
   },
+  odendi(b){
+    const k = b.dataset.k, t = topla(cur.dagitim.filter(d => d.kisi === k), 'yapilan') * cur.ucret;
+    if ((cur.odendi[k] || 0) >= t) delete cur.odendi[k]; else cur.odendi[k] = t;
+    kaydet(); const y = window.scrollY; ciz(); window.scrollTo(0, y);
+  },
+  odemeYeni(){ sheet = {tip: 'odeme', kisi: '', tutar: 0}; altCiz(); },
+  oKisi(b){ sheet.tutar = num(val('oTutar')); sheet.kisi = b.dataset.ad; altCiz(); },
+  oKaydet(){
+    const yazi = val('oKisiYazi'), kisi = yazi || sheet.kisi, tutar = num(val('oTutar'));
+    if (!kisi) { alert('Kime verdiğini seç ya da adını yaz.'); return; }
+    if (!tutar) { alert('Ne kadar verdiğini yaz.'); return; }
+    cur.odemeler.push({id: yeniId(), kisi, tutar, tarih: Date.now()}); kaydet(); sheet = null; ciz();
+  },
+  odemeSil(b){
+    const x = cur.odemeler[+b.dataset.i];
+    if (!confirm(`${x.kisi} · ${tl(x.tutar)} ödemesi silinsin mi?`)) return;
+    cur.odemeler.splice(+b.dataset.i, 1); kaydet(); ciz();
+  },
   kisiEkle(){ const v = val('aKisi'); if (v && !db.kisiler.includes(v)) { db.kisiler.push(v); kaydet(); } ciz(); },
   kisiSil(b){ db.kisiler.splice(+b.dataset.i, 1); kaydet(); ciz(); },
   renkTanimEkle(){ const v = val('aRenk'); if (v && !db.renkler.some(x => ayniAd(x, v))) { db.renkler.push(v); kaydet(); } ciz(); },
@@ -536,7 +600,7 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('keydown', ev => {
   if (ev.key !== 'Enter') return;
-  const hedef = {mKod: 'mKaydet', mAd: 'mKaydet', malzAd: 'malzEkle', malzTutar: 'malzEkle', aKisi: 'kisiEkle', aRenk: 'renkTanimEkle'}[ev.target.id];
+  const hedef = {mKod: 'mKaydet', mAd: 'mKaydet', mAtolye: 'mKaydet', malzAd: 'malzEkle', malzTutar: 'malzEkle', oTutar: 'oKaydet', oKisiYazi: 'oKaydet', aKisi: 'kisiEkle', aRenk: 'renkTanimEkle'}[ev.target.id];
   if (hedef) { ev.preventDefault(); A[hedef](); }
 });
 window.addEventListener('hashchange', () => { sheet = null; ciz(); window.scrollTo(0, 0); });
