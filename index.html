@@ -62,7 +62,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 /* ---------- sekmeler / üst kart ---------- */
 .sek,.ozk{position:relative;z-index:2;margin:-42px 14px 0;background:#fff;border-radius:24px;padding:6px;box-shadow:0 2px 4px rgba(10,40,30,.06),0 12px 30px rgba(10,40,30,.12)}
 .sek{position:sticky;top:calc(env(safe-area-inset-top) + 8px);display:flex;gap:4px}
-.sek a{flex:1;height:64px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:700;color:#5f6f68}
+.sek a{flex:1;min-width:0;height:64px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;letter-spacing:-.01em;font-weight:700;color:#5f6f68}
 .sek a svg.i{width:23px;height:23px}
 .sek a.s{background:var(--grad);color:#fff;box-shadow:0 4px 12px rgba(18,119,90,.35)}
 .ozk .tiles{margin:0;gap:6px}
@@ -129,6 +129,7 @@ main{padding:16px 14px 0}
 .mk{display:block;background:#fff;border-radius:24px;padding:16px 16px 14px;margin-bottom:14px;box-shadow:var(--sh)}
 .mk.bitti{background:linear-gradient(180deg,#f2fbf6,#fff 70%);box-shadow:inset 0 0 0 1.5px #bfe7cf,var(--sh)}
 .mk .ust{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mk .sg{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .mk .kd{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em;min-width:0;overflow-wrap:anywhere}
 .mk .alt{margin-top:2px;font-size:15px;color:var(--mut);font-weight:600}
 .noktalar{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
@@ -307,6 +308,7 @@ main{padding:16px 14px 0}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-models" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="7" rx="2.5"/><rect x="4" y="13.5" width="16" height="7" rx="2.5"/><path d="M8 7h5M8 17h5"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M3.5 9.5h17M9.5 9.5v11"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2.8 20c.4-3.4 3-5.8 6.2-5.8s5.8 2.4 6.2 5.8"/><circle cx="17" cy="9" r="2.7"/><path d="M16.6 14.3c2.6.2 4.4 2.4 4.7 5.2"/></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.5 8.5h13l-.9 11.2a1.5 1.5 0 0 1-1.5 1.3H7.9a1.5 1.5 0 0 1-1.5-1.3L5.5 8.5z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></symbol>
@@ -523,7 +525,7 @@ function anaSayfa(){
     const hap = !o.toplam ? `<span class="pill p-bas">Kartela yok</span>` : durumHapi(bitti, o.verilen > 0, 'Dağıtılmadı');
     const dur = !o.toplam ? '<span>Kartela girilmedi</span>'
       : `<span><b class="num">${o.yapilan}</b> / ${o.toplam} yapıldı</span><span>${bitti ? 'Hepsi yapıldı' : !o.verilen ? 'Henüz dağıtılmadı' : `${c.kad} kadınlarda · ${o.kalan} dağıtılmadı`}</span>`;
-    h += `<a class="mk${bitti ? ' bitti' : ''}" href="#m/${m.id}/tablo"><div class="ust"><span class="kd">${e(m.kod)}</span>${hap}</div>
+    h += `<a class="mk${bitti ? ' bitti' : ''}" href="#m/${m.id}/tablo"><div class="ust"><span class="kd">${e(m.kod)}</span><span class="sg">${hap}<button class="del" data-act="modelSil" data-id="${m.id}" aria-label="${e(m.kod)} modelini sil">${ic('i-trash')}</button></span></div>
       <div class="alt">${altYazi(m, o)}</div>
       ${m.renkler.length ? `<div class="noktalar">${m.renkler.map(r => nokta(r.ad)).join('')}</div>` : '<div style="height:12px"></div>'}
       <div class="pbar"><i style="width:${c.y}%;background:#3fbf7f"></i><i style="width:${c.v}%;background:#f8c49a"></i></div>
@@ -534,20 +536,20 @@ function anaSayfa(){
   sayfa(h + '</main>');
 }
 
-const SEKMELER = [['tablo','Tablo','i-grid'],['takip','Takip','i-users'],['malzeme','Malzeme','i-bag'],['finans','Finans','i-wallet']];
+const SEKMELER = [['modeller','Modeller','i-models'],['tablo','Tablo','i-grid'],['takip','Takip','i-users'],['malzeme','Malzeme','i-bag'],['finans','Finans','i-wallet']];
 function modelSayfa(m, s){
   const o = ozet(m);
   const f = {tablo: tabloSek, takip: kadinSek, kadinlar: kadinSek, malzeme: malzemeSek, finans: paraSek, para: paraSek}[s] || tabloSek;
-  const aktif = {kadinlar: 'takip', para: 'finans'}[s] || (SEKMELER.some(x => x[0] === s) ? s : 'tablo');
+  const aktif = {kadinlar: 'takip', para: 'finans'}[s] || (SEKMELER.some(x => x[0] === s && s !== 'modeller') ? s : 'tablo');
   const hd = `<div class="hd">${SEAM}<div class="nav"><a class="gb" href="#" aria-label="Geri">${ic('i-back')}</a><span class="lbl">Model</span>
     <button class="gb" data-act="modelDuzenle" aria-label="Modeli düzenle">${ic('i-edit')}</button></div>
     <div class="kod">${e(m.kod)}</div><div class="alt">${altYazi(m, o)}</div>${ilerleme(o)}</div>`;
-  const sek = `<nav class="sek">${SEKMELER.map(([k, a, i]) => `<a href="#m/${m.id}/${k}" class="${k === aktif ? 's' : ''}">${ic(i)}${a}</a>`).join('')}</nav>`;
+  const sek = `<nav class="sek">${SEKMELER.map(([k, a, i]) => `<a href="${k === 'modeller' ? '#' : `#m/${m.id}/${k}`}" class="${k === aktif ? 's' : ''}">${ic(i)}${a}</a>`).join('')}</nav>`;
   sayfa(hd + sek + '<main>' + f(m) + '</main>');
 }
 
 function tabloSek(m){
-  if (!m.renkler.length) return `<div class="card"><span class="bos-ik t-sky">${ic('i-grid')}</span><p class="bos">Firmadan gelen kartelayı gir:<br>hangi renkten kaç tane geldi?</p></div>${btnP('renkYeni', 'Renk ekle')}`;
+  if (!m.renkler.length) return `<div class="card"><span class="bos-ik t-sky">${ic('i-grid')}</span><p class="bos">Firmadan gelen kartelayı gir:<br>hangi renkten kaç tane geldi?</p></div>${btnP('renkYeni', 'Renk ekle')}` + modelNotu(m);
   const o = ozet(m), ks = kisilerOf(m), kad = Math.max(0, o.verilen - o.yapilan);
   let h = `<div class="tiles num"><div class="tile t-sky"><b>${o.toplam}</b><span>Toplam</span></div><div class="tile t-peach"><b>${kad}</b><span>Kadınlarda</span></div><div class="tile t-mint"><b>${o.yapilan}</b><span>Yapıldı</span></div><div class="tile t-lav"><b>${o.kalan}</b><span>Dağıtılmadı</span></div></div>`;
   const enUzun = Math.max(...m.renkler.map(r => String(r.ad).length));
@@ -573,7 +575,7 @@ function tabloSek(m){
     <div class="lej"><span><i style="background:var(--mint)"></i>Bitti</span><span><i style="background:linear-gradient(0deg,#ffd9bd 50%,#fff0e3 50%)"></i>Yarısı geldi</span><span><i style="background:var(--lav)"></i>Başlamadı</span><span><i style="border:1.5px dashed #cfd4d2"></i>Boş</span></div>
     <div class="kucuk">Kutu: yapılan / verilen. Kutuya dokun: iş ver ya da gelen işi gir. Renge dokun: adedini değiştir.</div></div>`;
   h += `<div class="iki">${btnP('isYeni', 'İş ver')}${btnP('renkYeni', 'Renk ekle', 'ik')}</div>`;
-  return h;
+  return h + modelNotu(m);
 }
 
 function halka(k, v, y){
@@ -611,6 +613,10 @@ function malzSimge(ad){
   const s = MALZ_SIMGE.find(([r]) => r.test(k));
   return s ? s[1] : 'i-bag';
 }
+function modelNotu(m){
+  return `<div class="card"><div class="ch"><span class="ib t-sky">${ic('i-note')}</span><h2>Model notları</h2>${mik('modelNot', true)}</div>
+    <textarea class="note" id="modelNot" data-alan="not" rows="5" placeholder="Bu modelle ilgili notlar: kime ne verildi, ne geri döndü…">${e(m.not)}</textarea></div>`;
+}
 function malzemeSek(m){
   const t = topla(m.malzemeler, 'tutar');
   let h = `<div class="card" style="display:flex;align-items:center;gap:14px;background:var(--amber);box-shadow:none">
@@ -625,9 +631,7 @@ function malzemeSek(m){
   h += `</div><div class="card"><div class="ch"><span class="ib t-mint">${ic('i-plus')}</span><h2>Malzeme ekle</h2></div>
     <label class="field">${ic('i-tag')}<input id="malzAd" placeholder="ör. 2 kilo kum boncuk" autocomplete="off">${mik('malzAd')}</label>
     <label class="field">${ic('i-wallet')}<input id="malzTutar" inputmode="decimal" placeholder="Kaç para? (₺)" autocomplete="off"></label>
-    ${btnP('malzEkle', 'Ekle').replace('class="btn "', 'class="btn" style="margin:4px 0 0"')}</div>
-    <div class="card"><div class="ch"><span class="ib t-sky">${ic('i-note')}</span><h2>Notlar</h2>${mik('modelNot', true)}</div>
-    <textarea class="note" id="modelNot" data-alan="not" rows="4" placeholder="Bu modelle ilgili notlar">${e(m.not)}</textarea></div>`;
+    ${btnP('malzEkle', 'Ekle').replace('class="btn "', 'class="btn" style="margin:4px 0 0"')}</div>`;
   return h;
 }
 
@@ -777,6 +781,11 @@ const A = {
     if (sheet.id) { cur.kod = kod; cur.ad = ad; cur.atolye = atolye; kaydet(); sheet = null; ciz(); return; }
     const m = duzeltModel({id: yeniId(), kod, ad, atolye, olusturma: Date.now()});
     db.modeller.push(m); kaydet(); sheet = null; git(`#m/${m.id}/tablo`);
+  },
+  modelSil(b){
+    const m = db.modeller.find(x => x.id === b.dataset.id); if (!m) return;
+    if (!confirm(`${m.kod} modeli ve bütün kayıtları silinsin mi?`)) return;
+    db.modeller = db.modeller.filter(x => x.id !== m.id); kaydet(); ciz();
   },
   mSil(){
     if (!confirm(`${cur.kod} modeli ve bütün kayıtları silinsin mi?`)) return;
