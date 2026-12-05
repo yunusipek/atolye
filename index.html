@@ -130,7 +130,7 @@ main{padding:16px 14px 0}
 .uyari .ri{background:#fff;color:var(--amber-f)}
 .uyari b{display:block;color:var(--amber-f)}
 .mliste{padding:6px 12px}
-.mr{display:grid;grid-template-columns:minmax(64px,auto) 1fr 44px 84px 40px;align-items:center;gap:8px;padding:11px 2px;border-top:1px solid var(--line);color:var(--ink)}
+.mr{display:grid;grid-template-columns:minmax(64px,auto) 1fr 44px 84px;align-items:center;gap:8px;padding:11px 2px;border-top:1px solid var(--line);color:var(--ink)}
 .mr.mb{border-top:0;padding:6px 2px 4px;font-size:12.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .mr .kd{font-size:19px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
 .mr .at{font-size:16px;color:var(--mut);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -141,7 +141,6 @@ main{padding:16px 14px 0}
 .mr.bitti .mb2 i{background:#2fae6c}
 .mr .du small{font-size:12.5px;font-weight:700;color:var(--mut);white-space:nowrap;display:flex;align-items:center;gap:3px}
 .mr.bitti .du small{color:#1f8a52}.mr .du small svg.i{width:13px;height:13px}
-.mr .del{width:40px;height:40px;border-radius:12px}
 .mk{display:block;background:#fff;border-radius:24px;padding:16px 16px 14px;margin-bottom:14px;box-shadow:var(--sh)}
 .mk.bitti{background:linear-gradient(180deg,#f2fbf6,#fff 70%);box-shadow:inset 0 0 0 1.5px #bfe7cf,var(--sh)}
 .mk .ust{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -543,14 +542,13 @@ function anaSayfa(){
   h += btnP('yeniModel', 'Yeni model');
   if (!ms.length) h += `<div class="card"><span class="bos-ik t-mint">${ic('i-grid')}</span><p class="bos">Henüz model yok.<br>Firmadan gelen işi <b>+ Yeni model</b> ile ekle.</p></div>`;
   if (ms.length) {
-    h += `<div class="card mliste"><div class="mr mb"><span>Model</span><span>Atölye</span><span class="sa">Adet</span><span>Durum</span><span></span></div>`;
+    h += `<div class="card mliste"><div class="mr mb"><span>Model</span><span>Atölye</span><span class="sa">Adet</span><span>Durum</span></div>`;
     for (const m of ms) {
       const o = ozet(m), bitti = o.toplam > 0 && o.yapilan >= o.toplam;
       const yuzde = o.toplam ? Math.min(100, Math.round(o.yapilan / o.toplam * 100)) : 0;
       const yazi = !o.toplam ? 'Kartela yok' : bitti ? 'Bitti' : `${o.yapilan} / ${o.toplam}`;
       h += `<a class="mr${bitti ? ' bitti' : ''}" href="#m/${m.id}/tablo"><span class="kd">${e(m.kod)}</span><span class="at">${e(m.atolye || m.ad || '—')}</span><span class="sa num">${o.toplam}</span>
-        <span class="du"><span class="mb2"><i style="width:${bitti ? 100 : yuzde}%"></i></span><small>${bitti ? ic('i-check') : ''}${yazi}</small></span>
-        <button class="del" data-act="modelSil" data-id="${m.id}" aria-label="${e(m.kod)} modelini sil">${ic('i-trash')}</button></a>`;
+        <span class="du"><span class="mb2"><i style="width:${bitti ? 100 : yuzde}%"></i></span><small>${bitti ? ic('i-check') : ''}${yazi}</small></span></a>`;
     }
     h += '</div>';
   }
@@ -802,11 +800,6 @@ const A = {
     if (sheet.id) { cur.kod = kod; cur.ad = ad; cur.atolye = atolye; kaydet(); sheet = null; ciz(); return; }
     const m = duzeltModel({id: yeniId(), kod, ad, atolye, olusturma: Date.now()});
     db.modeller.push(m); kaydet(); sheet = null; git(`#m/${m.id}/tablo`);
-  },
-  modelSil(b){
-    const m = db.modeller.find(x => x.id === b.dataset.id); if (!m) return;
-    if (!confirm(`${m.kod} modeli ve bütün kayıtları silinsin mi?`)) return;
-    db.modeller = db.modeller.filter(x => x.id !== m.id); kaydet(); ciz();
   },
   mSil(){
     if (!confirm(`${cur.kod} modeli ve bütün kayıtları silinsin mi?`)) return;
