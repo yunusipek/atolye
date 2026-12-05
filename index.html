@@ -26,6 +26,9 @@
   --sh:0 1px 2px rgba(20,45,35,.05),0 6px 20px rgba(20,45,35,.06);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* yazıya dokununca Chrome'un "dokunarak ara" (Google önerisi) çıkmasın: yazı seçilemez, yalnız giriş alanları seçilebilir */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:17px;-webkit-font-smoothing:antialiased}
 body{padding-bottom:calc(env(safe-area-inset-bottom) + 28px)}
 button,input,textarea{font:inherit;color:inherit}
@@ -275,6 +278,12 @@ main{padding:16px 14px 0}
 .cip.s small{background:rgba(255,255,255,.22)}
 .cip .x{border:0;background:transparent;color:var(--rose-f);width:36px;height:36px;margin:0 -12px 0 -4px;padding:0;display:grid;place-items:center}
 .cip .x svg.i{width:17px;height:17px;stroke-width:2.6}
+/* Ayarlar: kişi ve renk listesi iki eşit sütun */
+.cipler.izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.izgara .cip{min-height:52px;border-radius:16px;padding:6px 0 6px 10px;gap:8px}
+.izgara .cip .ad{flex:1;min-width:0;line-height:1.2;overflow-wrap:anywhere}
+.izgara .cip .cav,.izgara .cip .dot{margin-left:0}
+.izgara .cip .x{margin:0;width:34px;flex:0 0 auto}
 
 /* ---------- alttan açılan pencere ---------- */
 #alt[hidden]{display:none}
@@ -706,11 +715,11 @@ function ayarlar(){
     ${btnP('yedekAl', 'Yedek al', '', 'i-in')}
     <label class="btn ik dosya" style="margin:0"><span class="pc">${ic('i-out')}</span>Yedekten geri yükle<input type="file" accept=".json,application/json" data-alan="yedekYukle" hidden></label></div>
     <div class="card"><div class="ch"><span class="ib t-peach">${ic('i-users')}</span><h2>Kadınlar</h2>${db.kisiler.length ? `<span class="meta">${db.kisiler.length} kişi</span>` : ''}</div>
-    <div class="cipler">${db.kisiler.map((k, i) => `<span class="cip">${avatar(k, 'cav')}${e(k)}<button class="x" data-act="kisiSil" data-i="${i}" aria-label="${e(k)} sil">${ic('i-x')}</button></span>`).join('') || '<span class="kucuk">Henüz yok</span>'}</div>
+    <div class="cipler izgara">${db.kisiler.map((k, i) => `<span class="cip">${avatar(k, 'cav')}<span class="ad">${e(k)}</span><button class="x" data-act="kisiSil" data-i="${i}" aria-label="${e(k)} sil">${ic('i-x')}</button></span>`).join('') || '<span class="kucuk" style="grid-column:1/-1">Henüz yok</span>'}</div>
     <div class="ekle">${mikAlan('<input class="alan" id="aKisi" placeholder="Kişi adı" autocomplete="off">', 'aKisi')}<button data-act="kisiEkle">Ekle</button></div>
     <div class="kucuk">Listeden silmek eski işleri silmez; yalnızca "İş ver" listesinde görünmez.</div></div>
     <div class="card"><div class="ch"><span class="ib t-lav">${ic('i-palet')}</span><h2>Renk listesi</h2><span class="meta">${db.renkler.length} renk</span></div>
-    <div class="cipler">${db.renkler.map((r, i) => `<span class="cip">${nokta(r)}${e(r)}<button class="x" data-act="renkTanimSil" data-i="${i}" aria-label="${e(r)} sil">${ic('i-x')}</button></span>`).join('')}</div>
+    <div class="cipler izgara">${db.renkler.map((r, i) => `<span class="cip">${nokta(r)}<span class="ad">${e(r)}</span><button class="x" data-act="renkTanimSil" data-i="${i}" aria-label="${e(r)} sil">${ic('i-x')}</button></span>`).join('')}</div>
     <div class="ekle">${mikAlan('<input class="alan" id="aRenk" placeholder="Renk adı" autocomplete="off">', 'aRenk')}<button data-act="renkTanimEkle">Ekle</button></div></div>
     <p class="kucuk surum">Atölye · sürüm 1</p></main>`;
   sayfa(h);
