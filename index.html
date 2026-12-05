@@ -126,6 +126,19 @@ main{padding:16px 14px 0}
 .uyari{display:flex;align-items:center;gap:12px;background:var(--amber);color:#5c3f00;border-radius:20px;padding:12px 14px;font-size:15px;font-weight:600;margin-bottom:14px;line-height:1.35}
 .uyari .ri{background:#fff;color:var(--amber-f)}
 .uyari b{display:block;color:var(--amber-f)}
+.mliste{padding:6px 12px}
+.mr{display:grid;grid-template-columns:minmax(64px,auto) 1fr 44px 84px 40px;align-items:center;gap:8px;padding:11px 2px;border-top:1px solid var(--line);color:var(--ink)}
+.mr.mb{border-top:0;padding:6px 2px 4px;font-size:12.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.mr .kd{font-size:19px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.mr .at{font-size:16px;color:var(--mut);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr .sa{text-align:right;font-size:16px;font-weight:700}
+.mr.mb .sa{font-size:12.5px}
+.mr .du{display:flex;flex-direction:column;gap:4px}
+.mr .mb2{height:8px;border-radius:4px;background:#eceeea;overflow:hidden}.mr .mb2 i{display:block;height:100%;border-radius:4px;background:#f2a66b}
+.mr.bitti .mb2 i{background:#2fae6c}
+.mr .du small{font-size:12.5px;font-weight:700;color:var(--mut);white-space:nowrap;display:flex;align-items:center;gap:3px}
+.mr.bitti .du small{color:#1f8a52}.mr .du small svg.i{width:13px;height:13px}
+.mr .del{width:40px;height:40px;border-radius:12px}
 .mk{display:block;background:#fff;border-radius:24px;padding:16px 16px 14px;margin-bottom:14px;box-shadow:var(--sh)}
 .mk.bitti{background:linear-gradient(180deg,#f2fbf6,#fff 70%);box-shadow:inset 0 0 0 1.5px #bfe7cf,var(--sh)}
 .mk .ust{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -520,16 +533,17 @@ function anaSayfa(){
   h += '<main>' + yedekUyarisi();
   h += btnP('yeniModel', 'Yeni model');
   if (!ms.length) h += `<div class="card"><span class="bos-ik t-mint">${ic('i-grid')}</span><p class="bos">Henüz model yok.<br>Firmadan gelen işi <b>+ Yeni model</b> ile ekle.</p></div>`;
-  for (const m of ms) {
-    const o = ozet(m), c = cubuk(o), bitti = o.toplam > 0 && o.yapilan >= o.toplam;
-    const hap = !o.toplam ? `<span class="pill p-bas">Kartela yok</span>` : durumHapi(bitti, o.verilen > 0, 'Dağıtılmadı');
-    const dur = !o.toplam ? '<span>Kartela girilmedi</span>'
-      : `<span><b class="num">${o.yapilan}</b> / ${o.toplam} yapıldı</span><span>${bitti ? 'Hepsi yapıldı' : !o.verilen ? 'Henüz dağıtılmadı' : `${c.kad} kadınlarda · ${o.kalan} dağıtılmadı`}</span>`;
-    h += `<a class="mk${bitti ? ' bitti' : ''}" href="#m/${m.id}/tablo"><div class="ust"><span class="kd">${e(m.kod)}</span><span class="sg">${hap}<button class="del" data-act="modelSil" data-id="${m.id}" aria-label="${e(m.kod)} modelini sil">${ic('i-trash')}</button></span></div>
-      <div class="alt">${altYazi(m, o)}</div>
-      ${m.renkler.length ? `<div class="noktalar">${m.renkler.map(r => nokta(r.ad)).join('')}</div>` : '<div style="height:12px"></div>'}
-      <div class="pbar"><i style="width:${c.y}%;background:#3fbf7f"></i><i style="width:${c.v}%;background:#f8c49a"></i></div>
-      <div class="dur">${dur}</div></a>`;
+  if (ms.length) {
+    h += `<div class="card mliste"><div class="mr mb"><span>Model</span><span>Atölye</span><span class="sa">Adet</span><span>Durum</span><span></span></div>`;
+    for (const m of ms) {
+      const o = ozet(m), bitti = o.toplam > 0 && o.yapilan >= o.toplam;
+      const yuzde = o.toplam ? Math.min(100, Math.round(o.yapilan / o.toplam * 100)) : 0;
+      const yazi = !o.toplam ? 'Kartela yok' : bitti ? 'Bitti' : `${o.yapilan} / ${o.toplam}`;
+      h += `<a class="mr${bitti ? ' bitti' : ''}" href="#m/${m.id}/tablo"><span class="kd">${e(m.kod)}</span><span class="at">${e(m.atolye || m.ad || '—')}</span><span class="sa num">${o.toplam}</span>
+        <span class="du"><span class="mb2"><i style="width:${bitti ? 100 : yuzde}%"></i></span><small>${bitti ? ic('i-check') : ''}${yazi}</small></span>
+        <button class="del" data-act="modelSil" data-id="${m.id}" aria-label="${e(m.kod)} modelini sil">${ic('i-trash')}</button></a>`;
+    }
+    h += '</div>';
   }
   h += `<div class="card"><div class="ch"><span class="ib t-amber">${ic('i-note')}</span><h2>Notlar</h2>${mik('genelNot', true)}</div>
     <textarea class="note" id="genelNot" data-alan="genelNot" rows="6" placeholder="Genel notlar: firmaya sorulacaklar, alınacaklar…">${e(db.not)}</textarea></div>`;
